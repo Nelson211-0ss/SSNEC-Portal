@@ -1,36 +1,44 @@
 {% extends "base.html" %}
 {% block title %}Candidates{% endblock %}
+{% block page_title %}Candidates{% endblock %}
+{% block breadcrumbs %}<li aria-current="page">Candidates</li>{% endblock %}
 {% block content %}
 <div class="split">
   <div><h1>Candidates</h1><p class="lede">{{ page_obj.paginator.count }} record{{ page_obj.paginator.count|pluralize }} in your scope.</p></div>
-  <div class="actions">
+  <div class="actions" style="margin-top:0">
     <a class="button secondary" href="{% url 'candidates:template' %}">Template</a>
-    <a class="button secondary" href="{% url 'candidates:bulk_upload' %}{% if user.school_id %}?school={{ user.school_id }}{% endif %}">Bulk upload</a>
-    <a class="button" href="{% url 'candidates:register' %}{% if user.school_id %}?school={{ user.school_id }}{% endif %}">Register candidate</a>
+    {% if user.school_id %}
+      <a class="button secondary" href="{% url 'candidates:bulk_upload' %}?school={{ user.school_id }}">Bulk upload</a>
+      <a class="button" href="{% url 'candidates:register' %}?school={{ user.school_id }}">Register candidate</a>
+    {% else %}
+      <a class="button" href="{% url 'schools:list' %}">Register via a school</a>
+    {% endif %}
   </div>
 </div>
 
-<form class="filters" method="get">
-  <div class="field"><label for="q">Search</label>
-    <input id="q" name="q" type="text" value="{{ query }}" placeholder="Name or candidate number"
-           hx-get="{% url 'candidates:list' %}" hx-target="#candidate-rows" hx-trigger="keyup changed delay:400ms" hx-include="closest form">
-  </div>
-  <div class="field"><label for="session">Session</label>
-    <select id="session" name="session">
-      <option value="">All sessions</option>
-      {% for s in sessions %}<option value="{{ s.pk }}" {% if s.pk|stringformat:"s" == session_id %}selected{% endif %}>{{ s }}</option>{% endfor %}
-    </select>
-  </div>
-  <div class="field"><label for="status">Status</label>
-    <select id="status" name="status">
-      <option value="">All</option>
-      {% for value, label in statuses %}<option value="{{ value }}" {% if value == status %}selected{% endif %}>{{ label }}</option>{% endfor %}
-    </select>
-  </div>
-  <button type="submit">Filter</button>
-</form>
+<div class="card tablecard">
+  <form class="toolbar" method="get">
+    <div class="search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <label class="sr-only" for="q">Search candidates</label>
+      <input id="q" name="q" type="search" value="{{ query }}" placeholder="Search by name or candidate number"
+             hx-get="{% url 'candidates:list' %}" hx-target="#candidate-rows" hx-trigger="keyup changed delay:400ms" hx-include="closest form">
+    </div>
+    <div class="field"><label for="session">Session</label>
+      <select id="session" name="session">
+        <option value="">All sessions</option>
+        {% for s in sessions %}<option value="{{ s.pk }}" {% if s.pk|stringformat:"s" == session_id %}selected{% endif %}>{{ s }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="field"><label for="status">Status</label>
+      <select id="status" name="status">
+        <option value="">All</option>
+        {% for value, label in statuses %}<option value="{{ value }}" {% if value == status %}selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+    </div>
+    <button type="submit">Filter</button>
+  </form>
 
-<div class="card">
   <div class="table-scroll">
     <table>
       <thead><tr><th>Candidate number</th><th>Name</th><th>Sex</th><th>Session</th><th>School</th><th>Stream</th><th>Status</th></tr></thead>

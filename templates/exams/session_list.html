@@ -1,12 +1,14 @@
 {% extends "base.html" %}
 {% block title %}Examination sessions{% endblock %}
+{% block page_title %}Examination sessions{% endblock %}
+{% block breadcrumbs %}<li aria-current="page">Sessions</li>{% endblock %}
 {% block content %}
 <div class="split">
   <div><h1>Examination sessions</h1><p class="lede">Each sitting carries its own registration window and grading scheme.</p></div>
   <a class="button" href="{% url 'exams:session_create' %}">New session</a>
 </div>
 
-<div class="card">
+<div class="card tablecard">
   <div class="table-scroll">
     <table>
       <thead><tr><th>Session</th><th>Registration</th><th>Examination</th><th class="right">Candidates</th><th>Grading scheme</th><th>Status</th></tr></thead>

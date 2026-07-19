@@ -6,6 +6,7 @@ reaching another school's candidate data.
 
 from datetime import date, timedelta
 
+from django.conf import settings
 from django.test import TestCase
 from django.urls import reverse
 
@@ -148,3 +149,41 @@ class LoginTests(TestCase):
             reverse("accounts:login"), {"username": "former", "password": "test-password-1234"}
         )
         self.assertNotIn("_auth_user_id", self.client.session)
+
+
+class TemplateRenderingTests(TestCase):
+    """Guards against template markup leaking into the rendered page.
+
+    Django's ``{# ... #}`` comment is single-line only. Spread one over two
+    lines and it is not a comment at all — it renders to the user as literal
+    text. That shipped once on the dashboard; this keeps it from returning.
+    """
+
+    def test_no_multiline_hash_comments_in_templates(self):
+        import pathlib
+
+        offenders = []
+        root = pathlib.Path(settings.BASE_DIR) / "templates"
+        for path in root.rglob("*.html"):
+            for number, line in enumerate(
+                path.read_text(encoding="utf-8").splitlines(), start=1
+            ):
+                if "{#" in line and "#}" not in line.split("{#", 1)[1]:
+                    offenders.append(f"{path.relative_to(root)}:{number}")
+        self.assertEqual(
+            offenders,
+            [],
+            "Unterminated {# #} comment renders as visible text; "
+            f"use {{% comment %}} instead: {offenders}",
+        )
+
+    def test_rendered_pages_contain_no_template_syntax(self):
+        User.objects.create_superuser(
+            username="renderer", password="test-password-1234", role=Role.SUPER_ADMIN
+        )
+        self.client.login(username="renderer", password="test-password-1234")
+        for name in ("dashboard", "public:home", "accounts:login", "accounts:profile"):
+            with self.subTest(page=name):
+                body = self.client.get(reverse(name), follow=True).content.decode()
+                for token in ("{#", "#}", "{%", "%}"):
+                    self.assertNotIn(token, body, f"{name} leaked {token!r}")

@@ -1,22 +1,24 @@
 {% extends "base.html" %}
 {% block title %}Result batches{% endblock %}
+{% block page_title %}Result batches{% endblock %}
+{% block breadcrumbs %}<li aria-current="page">Results</li>{% endblock %}
 {% block content %}
 <div class="split">
   <div><h1>Result batches</h1><p class="lede">Marks are staged, reviewed by a second officer, then published.</p></div>
   {% if user.can_upload_results %}<a class="button" href="{% url 'results:marks_upload' %}">Upload marks</a>{% endif %}
 </div>
 
-<form class="filters" method="get">
-  <div class="field"><label for="status">Status</label>
-    <select id="status" name="status">
-      <option value="">All statuses</option>
-      {% for value, label in statuses %}<option value="{{ value }}" {% if value == status %}selected{% endif %}>{{ label }}</option>{% endfor %}
-    </select>
-  </div>
-  <button type="submit">Filter</button>
-</form>
+<div class="card tablecard">
+  <form class="toolbar" method="get">
+    <div class="field"><label for="status">Status</label>
+      <select id="status" name="status">
+        <option value="">All statuses</option>
+        {% for value, label in statuses %}<option value="{{ value }}" {% if value == status %}selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+    </div>
+    <button type="submit">Filter</button>
+  </form>
 
-<div class="card">
   <div class="table-scroll">
     <table>
       <thead><tr><th>Reference</th><th>Session</th><th class="right">Rows</th><th>Uploaded by</th><th>Approved by</th><th>Status</th></tr></thead>

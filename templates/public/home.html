@@ -1,46 +1,100 @@
 {% extends "base.html" %}
 {% block title %}{{ portal_long_name }}{% endblock %}
 {% block content %}
-<div class="hero">
-  <h1>{{ portal_long_name }}</h1>
-  <p class="lede">Candidate registration, examination administration, and results for the Primary Leaving Examination and the South Sudan Certificate of Secondary Education.</p>
+
+<section class="hero">
+  <span class="eyebrow">Ministry of General Education and Instruction</span>
+  <h1>National examinations, from registration to certificate.</h1>
+  <p class="lede">Candidate registration, examination administration and published results for the Primary Leaving Examination and the South Sudan Certificate of Secondary Education.</p>
   <div class="actions">
-    <a class="button" href="{% url 'public:check_result' %}">Check my result</a>
+    <a class="button" href="{% url 'public:check_result' %}">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      Check my result
+    </a>
     <a class="button secondary" href="{% url 'public:verify' %}">Verify a certificate</a>
     <a class="button secondary" href="{% url 'public:statistics' %}">National statistics</a>
   </div>
+</section>
+
+<div class="grid grid-3">
+  <div class="stat">
+    <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V8l7-4 7 4v13"/><path d="M10 21v-5h4v5"/></svg></div>
+    <div class="value">{{ stats.schools }}</div><div class="label">Approved schools</div>
+  </div>
+  <div class="stat">
+    <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2.5"/><path d="M3 10h18M8 2v4M16 2v4"/></svg></div>
+    <div class="value">{{ stats.sessions }}</div><div class="label">Examination sessions</div>
+  </div>
+  <div class="stat">
+    <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="m9 15 2 2 4-4"/></svg></div>
+    <div class="value">{{ stats.results_published }}</div><div class="label">Results published</div>
+  </div>
+</div>
+
+<div class="section-head">
+  <h2>What you can do here</h2>
+  <p>Three services are open to the public without signing in.</p>
 </div>
 
 <div class="grid grid-3">
-  <div class="stat"><div class="value">{{ stats.schools }}</div><div class="label">Approved schools</div></div>
-  <div class="stat"><div class="value">{{ stats.sessions }}</div><div class="label">Examination sessions</div></div>
-  <div class="stat"><div class="value">{{ stats.results_published }}</div><div class="label">Results published</div></div>
+  <div class="card feature">
+    <div class="ico">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="m9 15 2 2 4-4"/></svg>
+    </div>
+    <h3><a href="{% url 'public:check_result' %}" style="text-decoration:none">Check a result</a></h3>
+    <p>Enter your candidate number and the PIN issued with your registration slip to see your grades and division.</p>
+  </div>
+
+  <div class="card feature">
+    <div class="ico">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+    </div>
+    <h3><a href="{% url 'public:verify' %}" style="text-decoration:none">Verify a certificate</a></h3>
+    <p>Employers and institutions can confirm that a certificate presented to them was genuinely issued by the Council.</p>
+  </div>
+
+  <div class="card feature">
+    <div class="ico">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M7 15l3.5-4 3 2.5L20 7"/></svg>
+    </div>
+    <h3><a href="{% url 'public:statistics' %}" style="text-decoration:none">National statistics</a></h3>
+    <p>Pass rates and entry figures by state, county and subject for every published examination session.</p>
+  </div>
 </div>
 
 <div class="grid grid-2">
   <div class="card">
-    <h2>Published sessions</h2>
-    {% for session in published_sessions %}
-      <div class="split" style="padding:8px 0;border-bottom:1px solid var(--line)">
-        <div><strong>{{ session }}</strong><br><span class="muted">Published {{ session.results_published_at|date:"j F Y"|default:"—" }}</span></div>
-        <a class="button small secondary" href="{% url 'public:check_result' %}">Check</a>
-      </div>
-    {% empty %}
-      <p class="muted">No results have been published yet.</p>
-    {% endfor %}
+    <div class="split">
+      <h2 style="margin-top:0">Published sessions</h2>
+    </div>
+    <div class="rowlist">
+      {% for session in published_sessions %}
+        <div class="row">
+          <div>
+            <strong>{{ session }}</strong><br>
+            <span class="muted" style="font-size:13px">Published {{ session.results_published_at|date:"j F Y"|default:"—" }}</span>
+          </div>
+          <a class="button small secondary" href="{% url 'public:check_result' %}">Check</a>
+        </div>
+      {% empty %}
+        <p class="muted">No results have been published yet.</p>
+      {% endfor %}
+    </div>
   </div>
 
   <div class="card">
-    <h2>For schools</h2>
+    <h2 style="margin-top:0">For schools</h2>
     <p>School administrators sign in to register candidates, upload entries in bulk, print attendance registers and candidate slips, and review their results.</p>
     <p class="muted" style="font-size:13px">If your school is not yet registered with the Council, contact your county education office. Registration must be approved before candidates can be entered.</p>
     <div class="actions"><a class="button" href="{% url 'accounts:login' %}">Sign in</a></div>
   </div>
 </div>
 
-<div class="card">
-  <h2>Beware of fraudulent certificates</h2>
-  <p>Every certificate issued by the Council carries a verification code. Employers and institutions should confirm any certificate presented to them at the
-    <a href="{% url 'public:verify' %}">verification page</a> before relying on it. A certificate that does not verify is not a Council document.</p>
+<div class="notice notice-danger">
+  <strong>Beware of fraudulent certificates.</strong>
+  Every certificate issued by the Council carries a verification code. Employers and institutions should
+  confirm any certificate presented to them at the <a href="{% url 'public:verify' %}">verification page</a>
+  before relying on it. A certificate that does not verify is not a Council document.
 </div>
+
 {% endblock %}

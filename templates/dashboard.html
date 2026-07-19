@@ -1,40 +1,122 @@
 {% extends "base.html" %}
 {% block title %}Dashboard &middot; {{ portal_name }}{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
 {% block content %}
-<div class="split">
+
+<div class="split" style="margin-bottom:22px">
   <div>
     <h1>Welcome, {{ user.first_name|default:user.username }}</h1>
-    <p class="lede">{{ user.get_role_display }} &middot; {{ user.scope_label }}</p>
+    <p class="lede" style="margin-bottom:0">{{ user.get_role_display }} &middot; {{ user.scope_label }}</p>
+  </div>
+  {% comment %}
+    Registration needs a school. School users have one implicitly; everyone
+    else must pick one first, so send them to the school list instead.
+  {% endcomment %}
+  <div class="actions" style="margin-top:0">
+    {% if user.school_id %}
+      <a class="button secondary" href="{% url 'candidates:bulk_upload' %}?school={{ user.school_id }}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 9 5-5 5 5"/><path d="M12 4v12"/></svg>
+        Bulk upload
+      </a>
+      <a class="button" href="{% url 'candidates:register' %}?school={{ user.school_id }}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+        Register candidate
+      </a>
+    {% else %}
+      <a class="button secondary" href="{% url 'candidates:list' %}">Browse candidates</a>
+      <a class="button" href="{% url 'schools:list' %}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+        Register via a school
+      </a>
+    {% endif %}
   </div>
 </div>
 
+{% comment %}
+  KPI tiles. Red is reserved for queues that actually need attention, so the
+  icon only turns critical when the count is non-zero.
+{% endcomment %}
 <div class="grid grid-4">
-  <div class="stat"><div class="value">{{ school_count }}</div><div class="label">Schools in scope</div></div>
-  <div class="stat"><div class="value">{{ candidate_count }}</div><div class="label">Registered candidates</div></div>
+  <div class="stat">
+    <div class="ico">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V8l7-4 7 4v13"/><path d="M10 21v-5h4v5"/><path d="M9 11h.01M15 11h.01"/></svg>
+    </div>
+    <div class="value">{{ school_count }}</div>
+    <div class="label">Schools in scope</div>
+  </div>
+
+  <div class="stat">
+    <div class="ico">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+    </div>
+    <div class="value">{{ candidate_count }}</div>
+    <div class="label">Registered candidates</div>
+  </div>
+
   {% if pending_schools is not None %}
-    <div class="stat"><div class="value">{{ pending_schools }}</div><div class="label">Schools awaiting approval</div></div>
-    <div class="stat"><div class="value">{{ pending_amendments }}</div><div class="label">Amendments to review</div></div>
+    <div class="stat">
+      <div class="ico{% if pending_schools %} is-critical{% endif %}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.01"/></svg>
+      </div>
+      <div class="value">{{ pending_schools }}</div>
+      <div class="label">Schools awaiting approval</div>
+      {% if pending_schools %}<span class="trend down">Needs review</span>{% else %}<span class="trend flat">Queue clear</span>{% endif %}
+    </div>
+
+    <div class="stat">
+      <div class="ico{% if pending_amendments %} is-critical{% endif %}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
+      </div>
+      <div class="value">{{ pending_amendments }}</div>
+      <div class="label">Amendments to review</div>
+      {% if pending_amendments %}<span class="trend down">Needs review</span>{% else %}<span class="trend flat">Queue clear</span>{% endif %}
+    </div>
   {% endif %}
+
   {% if batches_awaiting is not None %}
-    <div class="stat"><div class="value">{{ batches_awaiting }}</div><div class="label">Batches awaiting approval</div></div>
-    <div class="stat"><div class="value">{{ batches_approved }}</div><div class="label">Approved, not published</div></div>
+    <div class="stat">
+      <div class="ico{% if batches_awaiting %} is-critical{% endif %}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+      </div>
+      <div class="value">{{ batches_awaiting }}</div>
+      <div class="label">Batches awaiting approval</div>
+      {% if batches_awaiting %}<span class="trend down">Awaiting sign-off</span>{% else %}<span class="trend flat">Queue clear</span>{% endif %}
+    </div>
+
+    <div class="stat">
+      <div class="ico">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="m9 15 2 2 4-4"/></svg>
+      </div>
+      <div class="value">{{ batches_approved }}</div>
+      <div class="label">Approved, not published</div>
+      {% if batches_approved %}<span class="trend up">Ready to publish</span>{% endif %}
+    </div>
   {% endif %}
 </div>
 
 <div class="grid grid-2">
   <div class="card">
-    <h2>Open registration</h2>
-    {% for session in open_sessions %}
-      <div class="split" style="padding:8px 0;border-bottom:1px solid var(--line)">
-        <div>
-          <strong>{{ session }}</strong><br>
-          <span class="muted">Closes {{ session.registration_closes }}</span>
+    <div class="split">
+      <h2 style="margin-top:0">Open registration</h2>
+      <a class="button ghost small" href="{% url 'exams:session_list' %}">All sessions</a>
+    </div>
+    <div class="rowlist">
+      {% for session in open_sessions %}
+        <div class="row">
+          <div>
+            <strong>{{ session }}</strong><br>
+            <span class="muted" style="font-size:13px">Closes {{ session.registration_closes }}</span>
+          </div>
+          {% if user.school_id %}
+            <a class="button small" href="{% url 'candidates:register' %}?session={{ session.pk }}&school={{ user.school_id }}">Register</a>
+          {% else %}
+            <a class="button small secondary" href="{% url 'exams:session_detail' session.pk %}">Open</a>
+          {% endif %}
         </div>
-        <a class="button small" href="{% url 'candidates:register' %}?session={{ session.pk }}{% if user.school_id %}&school={{ user.school_id }}{% endif %}">Register</a>
-      </div>
-    {% empty %}
-      <p class="muted">No registration windows are open.</p>
-    {% endfor %}
+      {% empty %}
+        <p class="muted">No registration windows are open.</p>
+      {% endfor %}
+    </div>
     <div class="actions">
       <a class="button secondary small" href="{% url 'candidates:bulk_upload' %}{% if user.school_id %}?school={{ user.school_id }}{% endif %}">Bulk upload</a>
       <a class="button secondary small" href="{% url 'candidates:template' %}">Download template</a>
@@ -42,14 +124,19 @@
   </div>
 
   <div class="card">
-    <h2>Recent registrations</h2>
+    <div class="split">
+      <h2 style="margin-top:0">Recent registrations</h2>
+      <a class="button ghost small" href="{% url 'candidates:list' %}">View all</a>
+    </div>
     <div class="table-scroll">
       <table>
         <tbody>
         {% for candidate in recent_candidates %}
           <tr>
-            <td><a href="{% url 'candidates:detail' candidate.pk %}">{{ candidate.full_name }}</a><br>
-                <span class="muted mono">{{ candidate.candidate_number }}</span></td>
+            <td>
+              <a href="{% url 'candidates:detail' candidate.pk %}">{{ candidate.full_name }}</a><br>
+              <span class="muted mono">{{ candidate.candidate_number }}</span>
+            </td>
             <td class="right"><span class="muted">{{ candidate.school.name }}</span></td>
           </tr>
         {% empty %}
@@ -63,7 +150,7 @@
 
 {% if registration_by_session %}
 <div class="card">
-  <h2>National registration by session</h2>
+  <h2 style="margin-top:0">National registration by session</h2>
   <div class="table-scroll">
     <table>
       <thead><tr><th>Session</th><th>Status</th><th class="right">Registered</th></tr></thead>
@@ -72,7 +159,7 @@
         <tr>
           <td><a href="{% url 'exams:session_detail' session.pk %}">{{ session }}</a></td>
           <td><span class="pill pill-neutral">{{ session.get_status_display }}</span></td>
-          <td class="right">{{ session.registered }}</td>
+          <td class="right mono">{{ session.registered }}</td>
         </tr>
       {% endfor %}
       </tbody>
@@ -80,4 +167,5 @@
   </div>
 </div>
 {% endif %}
+
 {% endblock %}

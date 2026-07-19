@@ -1,5 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Schools{% endblock %}
+{% block page_title %}Schools{% endblock %}
+{% block breadcrumbs %}<li aria-current="page">Schools</li>{% endblock %}
 {% block content %}
 <div class="split">
   <div><h1>Schools</h1><p class="lede">{{ page_obj.paginator.count }} institution{{ page_obj.paginator.count|pluralize }} in your scope.</p></div>
@@ -10,21 +12,23 @@
 <div class="notice">{{ pending_count }} school{{ pending_count|pluralize }} awaiting approval. Approved schools may register candidates.</div>
 {% endif %}
 
-<form class="filters" method="get">
-  <div class="field"><label for="q">Search</label>
-    <input id="q" name="q" type="text" value="{{ query }}" placeholder="Name or code"
-           hx-get="{% url 'schools:list' %}" hx-target="#school-rows" hx-trigger="keyup changed delay:400ms" hx-include="closest form">
-  </div>
-  <div class="field"><label for="status">Status</label>
-    <select id="status" name="status">
-      <option value="">All statuses</option>
-      {% for value, label in statuses %}<option value="{{ value }}" {% if value == status %}selected{% endif %}>{{ label }}</option>{% endfor %}
-    </select>
-  </div>
-  <button type="submit">Filter</button>
-</form>
+<div class="card tablecard">
+  <form class="toolbar" method="get">
+    <div class="search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <label class="sr-only" for="q">Search schools</label>
+      <input id="q" name="q" type="search" value="{{ query }}" placeholder="Search by name or code"
+             hx-get="{% url 'schools:list' %}" hx-target="#school-rows" hx-trigger="keyup changed delay:400ms" hx-include="closest form">
+    </div>
+    <div class="field"><label for="status">Status</label>
+      <select id="status" name="status">
+        <option value="">All statuses</option>
+        {% for value, label in statuses %}<option value="{{ value }}" {% if value == status %}selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+    </div>
+    <button type="submit">Filter</button>
+  </form>
 
-<div class="card">
   <div class="table-scroll">
     <table>
       <thead><tr><th>Code</th><th>Name</th><th>Level</th><th>Ownership</th><th>County</th><th class="right">Candidates</th><th>Status</th></tr></thead>

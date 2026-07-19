@@ -1,16 +1,71 @@
-{% extends "base.html" %}
-{% block title %}Sign in &middot; {{ portal_name }}{% endblock %}
-{% block content %}
-<div class="card" style="max-width:420px;margin:40px auto">
-  <h1>Sign in</h1>
-  <p class="lede">For ministry officers, state and county officials, and school administrators.</p>
-  <form method="post">
-    {% csrf_token %}
-    {% include "includes/_form.html" %}
-    <button type="submit">Sign in</button>
-  </form>
-  <p class="muted" style="font-size:13px;margin-top:16px">
-    Sign-in attempts are logged. If you have lost access, contact the Council rather than sharing another officer's account.
-  </p>
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#06382a">
+  <title>Sign in &middot; {{ portal_name }}</title>
+  <link rel="stylesheet" href="{% static 'css/portal.css' %}">
+</head>
+<body>
+<div class="auth">
+
+  {# Left: brand panel. Hidden entirely under 900px so phones download nothing extra. #}
+  <section class="auth-aside">
+    <a class="brand" href="{% url 'public:home' %}">
+      <span class="brand-mark">SSNEC</span>
+      <span class="brand-text">{{ portal_long_name }}</span>
+    </a>
+
+    <h2>Every candidate accounted for.</h2>
+    <p>The Council's register of schools, candidates and results for the Primary Leaving Examination and the South Sudan Certificate of Secondary Education.</p>
+
+    <ul class="auth-points">
+      <li>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+        Every view of a candidate record is written to an append-only audit log.
+      </li>
+      <li>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+        Results need two officers: the one who uploads cannot be the one who approves.
+      </li>
+      <li>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+        You see only the schools and candidates in your own state, county or school.
+      </li>
+    </ul>
+  </section>
+
+  {# Right: the sign-in itself. Cardless — underline fields, no bordered box. #}
+  <section class="auth-panel">
+    <div class="auth-body">
+      <a class="auth-back" href="{% url 'public:home' %}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+        Back to the public portal
+      </a>
+
+      <h1>Sign in</h1>
+      <p class="lede">For ministry officers, state and county officials, and school administrators.</p>
+
+      {% if messages %}
+        {% for message in messages %}
+          <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+
+      <form method="post" novalidate>
+        {% csrf_token %}
+        {% include "includes/_form.html" with floating_labels=True %}
+        <button type="submit">Sign in</button>
+      </form>
+
+      <p class="auth-note">
+        Sign-in attempts are logged. If you have lost access, contact the Council rather than
+        sharing another officer's account.
+      </p>
+    </div>
+  </section>
+
 </div>
-{% endblock %}
+</body>
+</html>
