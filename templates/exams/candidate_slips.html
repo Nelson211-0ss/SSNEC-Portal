@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Candidate slips{% endblock %}
+{% block content %}
+<div class="split no-print">
+  <div><h1>Candidate slips</h1><p class="lede">{{ centre.school.name }} &middot; {{ centre.session }}</p></div>
+  <button onclick="window.print()">Print all</button>
+</div>
+
+{% for candidate in candidates %}
+<div class="card slip">
+  <div class="split">
+    <div>
+      <strong>{{ portal_long_name }}</strong><br>
+      <span class="muted">{{ centre.session }} — Examination slip</span>
+    </div>
+    <div class="right mono"><strong>{{ candidate.candidate_number }}</strong></div>
+  </div>
+  <hr>
+  <dl class="kv">
+    <dt>Candidate</dt><dd>{{ candidate.full_name }}</dd>
+    <dt>Sex</dt><dd>{{ candidate.get_sex_display }}</dd>
+    <dt>School</dt><dd>{{ candidate.school.name }}</dd>
+    <dt>Centre</dt><dd>{{ centre.school.name }}</dd>
+    <dt>Stream</dt><dd>{{ candidate.get_stream_display }}</dd>
+    <dt>Subjects</dt><dd>{% for entry in candidate.subject_entries.all %}{{ entry.subject.code }}{% if not forloop.last %}, {% endif %}{% endfor %}</dd>
+  </dl>
+  <p class="muted" style="font-size:12px">Bring this slip and a photograph identity document to every paper. Keep it until results are published.</p>
+</div>
+{% empty %}
+<div class="card"><p class="empty">No candidates allocated to this centre.</p></div>
+{% endfor %}
+{% endblock %}

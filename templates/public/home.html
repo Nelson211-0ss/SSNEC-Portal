@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}{{ portal_long_name }}{% endblock %}
+{% block content %}
+<div class="hero">
+  <h1>{{ portal_long_name }}</h1>
+  <p class="lede">Candidate registration, examination administration, and results for the Primary Leaving Examination and the South Sudan Certificate of Secondary Education.</p>
+  <div class="actions">
+    <a class="button" href="{% url 'public:check_result' %}">Check my result</a>
+    <a class="button secondary" href="{% url 'public:verify' %}">Verify a certificate</a>
+    <a class="button secondary" href="{% url 'public:statistics' %}">National statistics</a>
+  </div>
+</div>
+
+<div class="grid grid-3">
+  <div class="stat"><div class="value">{{ stats.schools }}</div><div class="label">Approved schools</div></div>
+  <div class="stat"><div class="value">{{ stats.sessions }}</div><div class="label">Examination sessions</div></div>
+  <div class="stat"><div class="value">{{ stats.results_published }}</div><div class="label">Results published</div></div>
+</div>
+
+<div class="grid grid-2">
+  <div class="card">
+    <h2>Published sessions</h2>
+    {% for session in published_sessions %}
+      <div class="split" style="padding:8px 0;border-bottom:1px solid var(--line)">
+        <div><strong>{{ session }}</strong><br><span class="muted">Published {{ session.results_published_at|date:"j F Y"|default:"—" }}</span></div>
+        <a class="button small secondary" href="{% url 'public:check_result' %}">Check</a>
+      </div>
+    {% empty %}
+      <p class="muted">No results have been published yet.</p>
+    {% endfor %}
+  </div>
+
+  <div class="card">
+    <h2>For schools</h2>
+    <p>School administrators sign in to register candidates, upload entries in bulk, print attendance registers and candidate slips, and review their results.</p>
+    <p class="muted" style="font-size:13px">If your school is not yet registered with the Council, contact your county education office. Registration must be approved before candidates can be entered.</p>
+    <div class="actions"><a class="button" href="{% url 'accounts:login' %}">Sign in</a></div>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Beware of fraudulent certificates</h2>
+  <p>Every certificate issued by the Council carries a verification code. Employers and institutions should confirm any certificate presented to them at the
+    <a href="{% url 'public:verify' %}">verification page</a> before relying on it. A certificate that does not verify is not a Council document.</p>
+</div>
+{% endblock %}

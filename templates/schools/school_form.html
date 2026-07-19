@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Register school{% endblock %}
+{% block content %}
+<h1>Register a school</h1>
+<p class="lede">The school is created in a pending state and must be approved before it can register candidates.</p>
+<div class="card" style="max-width:720px">
+  <form method="post">
+    {% csrf_token %}
+    {% include "includes/_form.html" %}
+    <div class="actions">
+      <button type="submit">Register school</button>
+      <a class="button secondary" href="{% url 'schools:list' %}">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

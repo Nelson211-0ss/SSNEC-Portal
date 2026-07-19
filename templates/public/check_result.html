@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Check your result{% endblock %}
+{% block content %}
+<h1>Check your result</h1>
+<p class="lede">Enter your candidate number and the PIN issued with your registration.</p>
+
+{% if not result %}
+<div class="card" style="max-width:460px">
+  <form method="post">
+    {% csrf_token %}
+    <div class="field">
+      <label for="candidate_number">Candidate number</label>
+      <input id="candidate_number" name="candidate_number" type="text" required autofocus
+             placeholder="S2026/CES-JUB-014/0007" autocomplete="off">
+    </div>
+    <div class="field">
+      <label for="pin">PIN</label>
+      <input id="pin" name="pin" type="password" required inputmode="numeric" autocomplete="off">
+      <span class="helptext">Eight digits, issued by your school with your examination slip.</span>
+    </div>
+    <button type="submit">Check result</button>
+  </form>
+  <p class="muted" style="font-size:13px;margin-top:14px">
+    Lost your PIN? Your school can reissue it. The Council will never ask for your PIN by phone or message.
+  </p>
+</div>
+{% else %}
+
+<div class="result-slip">
+  <div class="result-head">
+    <div>
+      <strong>{{ portal_long_name }}</strong><br>
+      <span class="muted">{{ result.candidate.session }} — statement of results</span>
+    </div>
+    <div class="right">
+      {% if result.is_pass %}<span class="pill pill-ok">Pass</span>{% else %}<span class="pill pill-danger">Fail</span>{% endif %}
+    </div>
+  </div>
+
+  <dl class="kv">
+    <dt>Candidate</dt><dd>{{ result.candidate.full_name }}</dd>
+    <dt>Candidate number</dt><dd class="mono">{{ result.candidate.candidate_number }}</dd>
+    <dt>School</dt><dd>{{ result.candidate.school.name }}</dd>
+    <dt>Division</dt><dd>{{ result.division }}</dd>
+    <dt>Aggregate points</dt><dd>{{ result.total_points }}</dd>
+    <dt>Average mark</dt><dd>{{ result.average_mark }}%</dd>
+  </dl>
+
+  <h3>Subject results</h3>
+  <div class="table-scroll">
+    <table>
+      <thead><tr><th>Subject</th><th class="right">Mark</th><th>Grade</th></tr></thead>
+      <tbody>
+      {% for row in subject_results %}
+        <tr>
+          <td>{{ row.subject.name }} <span class="mono muted">{{ row.subject.code }}</span></td>
+          <td class="right">{{ row.raw_mark }}</td>
+          <td>{{ row.grade|default:"—" }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <p class="muted" style="font-size:12px;margin-top:14px">
+    Verification code <strong class="mono">{{ result.verification_code }}</strong>.
+    This screen is a statement of results, not a certificate. Your certificate is issued through your school.
+  </p>
+
+  <div class="actions no-print">
+    <button onclick="window.print()">Print</button>
+    <a class="button secondary" href="{% url 'public:check_result' %}">Check another</a>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

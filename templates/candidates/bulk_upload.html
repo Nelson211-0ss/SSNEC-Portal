@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Bulk registration{% endblock %}
+{% block content %}
+<h1>Bulk candidate registration</h1>
+<p class="lede">{{ school.name }} — complete the template offline, then upload it when you have a connection.</p>
+
+<div class="card">
+  <h2>1. Get the template</h2>
+  <p class="muted">Columns, in order: <span class="mono">{{ columns|join:", " }}</span></p>
+  <a class="button secondary" href="{% url 'candidates:template' %}">Download the workbook template</a>
+</div>
+
+<div class="card">
+  <h2>2. Upload and check</h2>
+  <p class="muted" style="font-size:13px">The whole file is validated before anything is saved. If any row has a problem, nothing is written and you get a report listing every issue.</p>
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    <input type="hidden" name="school" value="{{ school.pk }}">
+    {% include "includes/_form.html" %}
+    <button type="submit">Check file</button>
+  </form>
+</div>
+
+{% if report %}
+<div class="card">
+  <h2>3. Validation report</h2>
+  <div class="grid grid-3">
+    <div class="stat"><div class="value">{{ report.total_rows }}</div><div class="label">Rows read</div></div>
+    <div class="stat"><div class="value">{{ report.valid_rows|length }}</div><div class="label">Rows ready</div></div>
+    <div class="stat"><div class="value">{{ report.issue_count }}</div><div class="label">Issues found</div></div>
+  </div>
+
+  {% if report.issues %}
+    <div class="notice notice-danger" style="margin-top:16px"><strong>Nothing has been saved.</strong> Correct these rows in your workbook, then upload it again.</div>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th style="width:90px">Row</th><th>Problem</th></tr></thead>
+        <tbody>
+        {% for issue in report.issues %}
+          <tr><td class="mono">{{ issue.row_number }}</td><td>{{ issue.message }}</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% elif report.valid_rows %}
+    <div class="alert alert-success" style="margin-top:16px">All {{ report.valid_rows|length }} rows passed validation. Confirm below to register them.</div>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>Row</th><th>Name</th><th>Sex</th><th>Date of birth</th><th>Stream</th><th>Subjects</th></tr></thead>
+        <tbody>
+        {% for row in report.valid_rows %}
+          <tr>
+            <td class="mono muted">{{ row.row_number }}</td>
+            <td>{{ row.first_name }} {{ row.middle_name }} {{ row.last_name }}</td>
+            <td>{{ row.sex }}</td>
+            <td>{{ row.date_of_birth }}</td>
+            <td>{{ row.stream }}</td>
+            <td class="mono muted">{{ row.subject_codes|join:", " }}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Confirm registration</h3>
+    <p class="muted" style="font-size:13px">Select the same file again and confirm. The file is not retained on the server between the check and the commit.</p>
+    <form method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+      <input type="hidden" name="school" value="{{ school.pk }}">
+      <input type="hidden" name="confirm" value="yes">
+      <div class="field"><label for="confirm-session">Session</label>{{ form.session }}</div>
+      <div class="field"><label for="confirm-file">Workbook</label><input id="confirm-file" type="file" name="workbook" accept=".xlsx" required></div>
+      <button type="submit">Confirm and register</button>
+    </form>
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}Dashboard &middot; {{ portal_name }}{% endblock %}
+{% block content %}
+<div class="split">
+  <div>
+    <h1>Welcome, {{ user.first_name|default:user.username }}</h1>
+    <p class="lede">{{ user.get_role_display }} &middot; {{ user.scope_label }}</p>
+  </div>
+</div>
+
+<div class="grid grid-4">
+  <div class="stat"><div class="value">{{ school_count }}</div><div class="label">Schools in scope</div></div>
+  <div class="stat"><div class="value">{{ candidate_count }}</div><div class="label">Registered candidates</div></div>
+  {% if pending_schools is not None %}
+    <div class="stat"><div class="value">{{ pending_schools }}</div><div class="label">Schools awaiting approval</div></div>
+    <div class="stat"><div class="value">{{ pending_amendments }}</div><div class="label">Amendments to review</div></div>
+  {% endif %}
+  {% if batches_awaiting is not None %}
+    <div class="stat"><div class="value">{{ batches_awaiting }}</div><div class="label">Batches awaiting approval</div></div>
+    <div class="stat"><div class="value">{{ batches_approved }}</div><div class="label">Approved, not published</div></div>
+  {% endif %}
+</div>
+
+<div class="grid grid-2">
+  <div class="card">
+    <h2>Open registration</h2>
+    {% for session in open_sessions %}
+      <div class="split" style="padding:8px 0;border-bottom:1px solid var(--line)">
+        <div>
+          <strong>{{ session }}</strong><br>
+          <span class="muted">Closes {{ session.registration_closes }}</span>
+        </div>
+        <a class="button small" href="{% url 'candidates:register' %}?session={{ session.pk }}{% if user.school_id %}&school={{ user.school_id }}{% endif %}">Register</a>
+      </div>
+    {% empty %}
+      <p class="muted">No registration windows are open.</p>
+    {% endfor %}
+    <div class="actions">
+      <a class="button secondary small" href="{% url 'candidates:bulk_upload' %}{% if user.school_id %}?school={{ user.school_id }}{% endif %}">Bulk upload</a>
+      <a class="button secondary small" href="{% url 'candidates:template' %}">Download template</a>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Recent registrations</h2>
+    <div class="table-scroll">
+      <table>
+        <tbody>
+        {% for candidate in recent_candidates %}
+          <tr>
+            <td><a href="{% url 'candidates:detail' candidate.pk %}">{{ candidate.full_name }}</a><br>
+                <span class="muted mono">{{ candidate.candidate_number }}</span></td>
+            <td class="right"><span class="muted">{{ candidate.school.name }}</span></td>
+          </tr>
+        {% empty %}
+          <tr><td class="empty">Nothing registered yet.</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+{% if registration_by_session %}
+<div class="card">
+  <h2>National registration by session</h2>
+  <div class="table-scroll">
+    <table>
+      <thead><tr><th>Session</th><th>Status</th><th class="right">Registered</th></tr></thead>
+      <tbody>
+      {% for session in registration_by_session %}
+        <tr>
+          <td><a href="{% url 'exams:session_detail' session.pk %}">{{ session }}</a></td>
+          <td><span class="pill pill-neutral">{{ session.get_status_display }}</span></td>
+          <td class="right">{{ session.registered }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Examination sessions{% endblock %}
+{% block content %}
+<div class="split">
+  <div><h1>Examination sessions</h1><p class="lede">Each sitting carries its own registration window and grading scheme.</p></div>
+  <a class="button" href="{% url 'exams:session_create' %}">New session</a>
+</div>
+
+<div class="card">
+  <div class="table-scroll">
+    <table>
+      <thead><tr><th>Session</th><th>Registration</th><th>Examination</th><th class="right">Candidates</th><th>Grading scheme</th><th>Status</th></tr></thead>
+      <tbody>
+      {% for session in sessions %}
+        <tr>
+          <td><a href="{% url 'exams:session_detail' session.pk %}">{{ session }}</a></td>
+          <td class="muted">{{ session.registration_opens }} → {{ session.registration_closes }}</td>
+          <td class="muted">{{ session.exam_starts|default:"—" }}</td>
+          <td class="right">{{ session.candidate_count }}</td>
+          <td>
+            {% if session.grading_scheme %}{{ session.grading_scheme.name }}
+            {% else %}<span class="pill pill-danger">Not set</span>{% endif %}
+          </td>
+          <td><span class="pill pill-neutral">{{ session.get_status_display }}</span></td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="6" class="empty">No sessions created yet.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

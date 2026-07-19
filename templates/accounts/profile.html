@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}My account{% endblock %}
+{% block content %}
+<h1>My account</h1>
+<div class="grid grid-2">
+  <div class="card">
+    <h2>Details</h2>
+    <dl class="kv">
+      <dt>Username</dt><dd>{{ user.username }}</dd>
+      <dt>Name</dt><dd>{{ user.get_full_name|default:"—" }}</dd>
+      <dt>Role</dt><dd>{{ user.get_role_display }}</dd>
+      <dt>Scope</dt><dd>{{ user.scope_label }}</dd>
+      <dt>Email</dt><dd>{{ user.email|default:"—" }}</dd>
+      <dt>Phone</dt><dd>{{ user.phone|default:"—" }}</dd>
+      <dt>Last sign-in</dt><dd>{{ user.last_login|date:"Y-m-d H:i"|default:"—" }}</dd>
+      <dt>Last sign-in from</dt><dd class="mono">{{ user.last_login_ip|default:"—" }}</dd>
+    </dl>
+  </div>
+  <div class="card">
+    <h2>My recent activity</h2>
+    <div class="table-scroll">
+      <table>
+        <tbody>
+        {% for entry in entries %}
+          <tr>
+            <td class="mono muted">{{ entry.created_at|date:"m-d H:i" }}</td>
+            <td>{{ entry.get_action_display }}</td>
+            <td class="muted">{{ entry.target_label|truncatechars:40 }}</td>
+          </tr>
+        {% empty %}
+          <tr><td class="empty">No activity recorded.</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

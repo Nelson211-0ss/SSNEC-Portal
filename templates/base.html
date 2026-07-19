@@ -1,0 +1,74 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ portal_name }}{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'css/portal.css' %}">
+</head>
+<body>
+<header class="masthead">
+  <div class="wrap masthead-inner">
+    <a class="brand" href="{% if user.is_authenticated %}{% url 'dashboard' %}{% else %}{% url 'public:home' %}{% endif %}">
+      <span class="brand-mark">SSNEC</span>
+      <span class="brand-text">{{ portal_long_name }}</span>
+    </a>
+    {% if user.is_authenticated %}
+      <nav class="topnav">
+        <span class="scope-chip" title="Your data scope">{{ user.scope_label }}</span>
+        <a href="{% url 'accounts:profile' %}">{{ user.username }}</a>
+        <form method="post" action="{% url 'accounts:logout' %}" class="inline">
+          {% csrf_token %}<button class="linkish" type="submit">Sign out</button>
+        </form>
+      </nav>
+    {% else %}
+      <nav class="topnav">
+        <a href="{% url 'public:check_result' %}">Check result</a>
+        <a href="{% url 'public:verify' %}">Verify certificate</a>
+        <a class="button small" href="{% url 'accounts:login' %}">Sign in</a>
+      </nav>
+    {% endif %}
+  </div>
+</header>
+
+{% if user.is_authenticated %}
+<nav class="mainnav">
+  <div class="wrap">
+    <a href="{% url 'dashboard' %}">Dashboard</a>
+    <a href="{% url 'schools:list' %}">Schools</a>
+    <a href="{% url 'candidates:list' %}">Candidates</a>
+    <a href="{% url 'exams:session_list' %}">Sessions</a>
+    {% if user.can_upload_results or user.can_approve_results %}
+      <a href="{% url 'results:batch_list' %}">Results</a>
+    {% endif %}
+    <a href="{% url 'results:analytics' %}">Analytics</a>
+    {% if user.can_manage_schools %}
+      <a href="{% url 'accounts:user_list' %}">Users</a>
+      <a href="{% url 'audit_log' %}">Audit</a>
+    {% endif %}
+  </div>
+</nav>
+{% endif %}
+
+<main class="wrap page">
+  {% if messages %}
+    <div class="messages">
+      {% for message in messages %}
+        <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <p>{{ portal_long_name }} &middot; Ministry of General Education and Instruction</p>
+    <p class="muted">Access to candidate data is logged. Report irregularities to the Council.</p>
+  </div>
+</footer>
+
+<script src="{% static 'js/htmx.min.js' %}" defer></script>
+</body>
+</html>

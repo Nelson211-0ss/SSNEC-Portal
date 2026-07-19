@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}New account{% endblock %}
+{% block content %}
+<h1>New portal account</h1>
+<p class="lede">A temporary password is generated and shown once. The holder must change it at first sign-in.</p>
+<div class="card" style="max-width:640px">
+  <form method="post">
+    {% csrf_token %}
+    {% include "includes/_form.html" %}
+    <div class="actions">
+      <button type="submit">Create account</button>
+      <a class="button secondary" href="{% url 'accounts:user_list' %}">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

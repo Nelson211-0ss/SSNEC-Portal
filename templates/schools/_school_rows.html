@@ -1,0 +1,18 @@
+{% for school in page_obj %}
+  <tr>
+    <td class="mono">{{ school.code }}</td>
+    <td><a href="{% url 'schools:detail' school.pk %}">{{ school.name }}</a>
+      {% if school.is_exam_centre %}<span class="pill pill-neutral">Centre</span>{% endif %}</td>
+    <td>{{ school.get_level_display }}</td>
+    <td class="muted">{{ school.get_ownership_display }}</td>
+    <td class="muted">{{ school.county.name }}</td>
+    <td class="right">{{ school.candidate_count }}</td>
+    <td>
+      {% if school.status == 'approved' %}<span class="pill pill-ok">Approved</span>
+      {% elif school.status == 'pending' %}<span class="pill pill-warn">Pending</span>
+      {% else %}<span class="pill pill-danger">Suspended</span>{% endif %}
+    </td>
+  </tr>
+{% empty %}
+  <tr><td colspan="7" class="empty">No schools match your filters.</td></tr>
+{% endfor %}

@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}National statistics{% endblock %}
+{% block content %}
+<h1>National examination statistics</h1>
+<p class="lede">Aggregate figures for sessions whose results have been published.</p>
+
+<div class="card">
+  <div class="table-scroll">
+    <table>
+      <thead><tr><th>Session</th><th class="right">Candidates</th><th class="right">Passed</th><th class="right">Female candidates</th><th>Pass rate</th></tr></thead>
+      <tbody>
+      {% for row in rows %}
+        <tr>
+          <td><strong>{{ row.session }}</strong></td>
+          <td class="right">{{ row.entered }}</td>
+          <td class="right">{{ row.passed }}</td>
+          <td class="right">{{ row.female }}</td>
+          <td style="min-width:140px">
+            <div class="meter"><span style="width:{{ row.pass_rate }}%"></span></div>
+            <span class="muted" style="font-size:12px">{{ row.pass_rate }}%</span>
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="5" class="empty">No published sessions yet.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<p class="muted" style="font-size:13px">
+  Figures cover candidates whose results have been published. Withheld and cancelled results are excluded.
+  Detailed breakdowns by state, county and subject are available to ministry officers through the portal.
+</p>
+{% endblock %}

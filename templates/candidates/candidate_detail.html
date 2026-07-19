@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block title %}{{ candidate.full_name }}{% endblock %}
+{% block content %}
+<div class="split">
+  <div>
+    <h1>{{ candidate.full_name }}</h1>
+    <p class="lede mono">{{ candidate.candidate_number }} &middot; {{ candidate.session }}</p>
+  </div>
+  <div class="actions">
+    <a class="button secondary" href="{% url 'results:candidate_result' candidate.pk %}">Result &amp; guidance</a>
+  </div>
+</div>
+
+<div class="grid grid-2">
+  <div class="card">
+    <h2>Registration</h2>
+    <dl class="kv">
+      <dt>School</dt><dd><a href="{% url 'schools:detail' candidate.school.pk %}">{{ candidate.school.name }}</a></dd>
+      <dt>Sex</dt><dd>{{ candidate.get_sex_display }}</dd>
+      <dt>Date of birth</dt><dd>{{ candidate.date_of_birth }} ({{ candidate.age_at_exam }} at examination)</dd>
+      <dt>Stream</dt><dd>{{ candidate.get_stream_display }}</dd>
+      <dt>Centre</dt><dd>{{ candidate.centre.school.name|default:"Not yet allocated" }}</dd>
+      <dt>Guardian</dt><dd>{{ candidate.guardian_name|default:"—" }} {{ candidate.guardian_phone }}</dd>
+      <dt>Accommodation</dt><dd>{% if candidate.has_special_needs %}{{ candidate.special_needs_detail }}{% else %}None recorded{% endif %}</dd>
+      <dt>Fee</dt><dd>{% if candidate.fee_paid %}<span class="pill pill-ok">Paid</span> {{ candidate.fee_reference }}{% else %}<span class="pill pill-warn">Outstanding</span>{% endif %}</dd>
+      <dt>Registered by</dt><dd class="muted">{{ candidate.registered_by|default:"—" }} on {{ candidate.created_at|date:"Y-m-d" }}</dd>
+    </dl>
+  </div>
+
+  <div class="card">
+    <h2>Subjects entered ({{ entries|length }})</h2>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>Code</th><th>Subject</th></tr></thead>
+        <tbody>
+        {% for entry in entries %}
+          <tr>
+            <td class="mono">{{ entry.subject.code }}</td>
+            <td>{{ entry.subject.name }}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="2" class="empty">No subjects entered.</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    {% if results %}
+      <h3>Marks recorded</h3>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>Subject</th><th class="right">Mark</th><th>Grade</th><th class="right">Points</th></tr></thead>
+          <tbody>
+          {% for row in results %}
+            <tr>
+              <td>{{ row.subject.name }}</td>
+              <td class="right">{{ row.raw_mark }}</td>
+              <td>{{ row.grade|default:"—" }}</td>
+              <td class="right">{{ row.points|default:"—" }}</td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+<div class="card">
+  <h2>Request an amendment</h2>
+  <p class="muted" style="font-size:13px">Identity details cannot be edited directly once registered. Submit a request with a reason; the Council reviews it and the change is recorded in the audit log.</p>
+  <form method="post" action="{% url 'candidates:amend' candidate.pk %}">
+    {% csrf_token %}
+    <div class="grid grid-3">
+      <div class="field"><label for="field_name">Field</label>
+        <select id="field_name" name="field_name">
+          <option value="first_name">First name</option>
+          <option value="middle_name">Middle name</option>
+          <option value="last_name">Last name</option>
+          <option value="sex">Sex</option>
+          <option value="date_of_birth">Date of birth</option>
+          <option value="stream">Stream</option>
+        </select>
+      </div>
+      <div class="field"><label for="requested_value">Correct value</label><input id="requested_value" name="requested_value" type="text" required></div>
+      <div class="field"><label for="reason">Reason</label><input id="reason" name="reason" type="text" required placeholder="e.g. spelling differs from birth certificate"></div>
+    </div>
+    <button type="submit">Submit request</button>
+  </form>
+
+  {% if amendments %}
+    <h3>Previous requests</h3>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>Field</th><th>From</th><th>To</th><th>Status</th><th>Reviewed</th></tr></thead>
+        <tbody>
+        {% for a in amendments %}
+          <tr>
+            <td>{{ a.get_field_name_display }}</td>
+            <td class="muted">{{ a.current_value }}</td>
+            <td>{{ a.requested_value }}</td>
+            <td>
+              {% if a.status == 'approved' %}<span class="pill pill-ok">Approved</span>
+              {% elif a.status == 'pending' %}<span class="pill pill-warn">Pending</span>
+              {% else %}<span class="pill pill-danger">Rejected</span>{% endif %}
+            </td>
+            <td class="muted">{{ a.reviewed_at|date:"Y-m-d"|default:"—" }}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

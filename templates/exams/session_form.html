@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Examination session{% endblock %}
+{% block content %}
+<h1>{% if session %}Edit session{% else %}New examination session{% endif %}</h1>
+<p class="lede">Attach a grading scheme before marks are uploaded. Results keep the scheme they were graded under.</p>
+<div class="card" style="max-width:720px">
+  <form method="post">
+    {% csrf_token %}
+    {% include "includes/_form.html" %}
+    <div class="actions">
+      <button type="submit">Save session</button>
+      <a class="button secondary" href="{% url 'exams:session_list' %}">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

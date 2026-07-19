@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}{{ session }}{% endblock %}
+{% block content %}
+<div class="split">
+  <div>
+    <h1>{{ session }}</h1>
+    <p class="lede">{{ session.get_level_display }}</p>
+  </div>
+  <div class="actions">
+    <a class="button secondary" href="{% url 'exams:session_edit' session.pk %}">Edit</a>
+    <a class="button" href="{% url 'exams:centre_manage' session.pk %}">Centres</a>
+  </div>
+</div>
+
+{% if not session.grading_scheme %}
+<div class="notice notice-danger"><strong>No grading scheme is attached.</strong> Marks cannot be uploaded for this session until one is set.</div>
+{% elif session.grading_scheme.requires_official_signoff %}
+<div class="notice"><strong>Grading bands await official sign-off.</strong>
+  &ldquo;{{ session.grading_scheme.name }}&rdquo; is loaded with provisional bands. Confirm them against the Council circular before publishing any results.</div>
+{% endif %}
+
+<div class="grid grid-4">
+  <div class="stat"><div class="value">{{ candidate_count }}</div><div class="label">Candidates in your scope</div></div>
+  <div class="stat"><div class="value">{{ centres|length }}</div><div class="label">Examination centres</div></div>
+  <div class="stat"><div class="value">{{ subjects|length }}</div><div class="label">Subjects offered</div></div>
+  <div class="stat"><div class="value">{{ registration_state|capfirst }}</div><div class="label">Registration</div></div>
+</div>
+
+<div class="grid grid-2">
+  <div class="card">
+    <h2>Dates and fees</h2>
+    <dl class="kv">
+      <dt>Registration opens</dt><dd>{{ session.registration_opens }}</dd>
+      <dt>Registration closes</dt><dd>{{ session.registration_closes }}</dd>
+      <dt>Late entries until</dt><dd>{{ session.late_registration_closes|default:"Not offered" }}</dd>
+      <dt>Examination</dt><dd>{{ session.exam_starts|default:"—" }} → {{ session.exam_ends|default:"—" }}</dd>
+      <dt>Registration fee</dt><dd>{{ session.registration_fee }}</dd>
+      <dt>Late fee</dt><dd>{{ session.late_registration_fee }}</dd>
+      <dt>Results published</dt><dd>{{ session.results_published_at|date:"Y-m-d"|default:"Not published" }}</dd>
+    </dl>
+  </div>
+
+  <div class="card">
+    <h2>Centres</h2>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>Centre</th><th class="right">Allocated</th><th class="right">Capacity</th><th>Print</th></tr></thead>
+        <tbody>
+        {% for centre in centres %}
+          <tr>
+            <td>{{ centre.school.name }}</td>
+            <td class="right">{{ centre.allocated }}</td>
+            <td class="right">{{ centre.capacity }}</td>
+            <td>
+              <a href="{% url 'exams:attendance_register' centre.pk %}">Register</a> &middot;
+              <a href="{% url 'exams:candidate_slips' centre.pk %}">Slips</a>
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="4" class="empty">No centres designated yet.</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Subjects offered</h2>
+  <div class="table-scroll">
+    <table>
+      <thead><tr><th>Code</th><th>Subject</th><th>Stream</th><th>Core</th><th class="right">Max mark</th></tr></thead>
+      <tbody>
+      {% for subject in subjects %}
+        <tr>
+          <td class="mono">{{ subject.code }}</td>
+          <td>{{ subject.name }}</td>
+          <td class="muted">{{ subject.get_stream_display }}</td>
+          <td>{% if subject.is_core %}<span class="pill pill-ok">Compulsory</span>{% else %}<span class="muted">Optional</span>{% endif %}</td>
+          <td class="right">{{ subject.max_mark }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

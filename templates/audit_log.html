@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Audit log &middot; {{ portal_name }}{% endblock %}
+{% block content %}
+<h1>Audit log</h1>
+<p class="lede">Every mutation and every access to candidate data. Entries cannot be edited or removed.</p>
+
+<form class="filters" method="get">
+  <div class="field"><label for="q">Search</label><input id="q" type="text" name="q" value="{{ query }}" placeholder="Actor, target or note"></div>
+  <div class="field"><label for="action">Action</label>
+    <select id="action" name="action">
+      <option value="">All actions</option>
+      {% for value, label in actions %}<option value="{{ value }}" {% if value == action %}selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+  </div>
+  <button type="submit">Filter</button>
+</form>
+
+<div class="card">
+  <div class="table-scroll">
+    <table>
+      <thead><tr><th>When</th><th>Actor</th><th>Action</th><th>Target</th><th>Note</th><th>IP</th></tr></thead>
+      <tbody>
+      {% for entry in page_obj %}
+        <tr>
+          <td class="mono">{{ entry.created_at|date:"Y-m-d H:i" }}</td>
+          <td>{{ entry.actor_label }}</td>
+          <td><span class="pill pill-neutral">{{ entry.get_action_display }}</span></td>
+          <td>{{ entry.target_label|default:"—" }}</td>
+          <td class="muted">{{ entry.note }}</td>
+          <td class="mono muted">{{ entry.ip_address|default:"—" }}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="6" class="empty">No entries match.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "includes/_pagination.html" %}
+</div>
+{% endblock %}

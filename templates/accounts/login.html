@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Sign in &middot; {{ portal_name }}{% endblock %}
+{% block content %}
+<div class="card" style="max-width:420px;margin:40px auto">
+  <h1>Sign in</h1>
+  <p class="lede">For ministry officers, state and county officials, and school administrators.</p>
+  <form method="post">
+    {% csrf_token %}
+    {% include "includes/_form.html" %}
+    <button type="submit">Sign in</button>
+  </form>
+  <p class="muted" style="font-size:13px;margin-top:16px">
+    Sign-in attempts are logged. If you have lost access, contact the Council rather than sharing another officer's account.
+  </p>
+</div>
+{% endblock %}

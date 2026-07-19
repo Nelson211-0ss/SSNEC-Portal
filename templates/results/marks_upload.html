@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Upload marks{% endblock %}
+{% block content %}
+<h1>Upload marks</h1>
+<p class="lede">Columns, in order: <span class="mono">candidate_number, subject_code, mark</span></p>
+
+<div class="notice">
+  Uploaded marks are staged only. They stay invisible to candidates and schools until a second officer approves the batch and it is explicitly published.
+</div>
+
+<div class="card" style="max-width:640px">
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    {% include "includes/_form.html" %}
+    <button type="submit">Check file</button>
+  </form>
+</div>
+
+{% if report %}
+<div class="card">
+  <h2>Validation report</h2>
+  <div class="grid grid-3">
+    <div class="stat"><div class="value">{{ report.total_rows }}</div><div class="label">Rows read</div></div>
+    <div class="stat"><div class="value">{{ report.valid_rows|length }}</div><div class="label">Rows valid</div></div>
+    <div class="stat"><div class="value">{{ report.issues|length }}</div><div class="label">Issues</div></div>
+  </div>
+
+  {% if report.issues %}
+    <div class="notice notice-danger" style="margin-top:16px"><strong>Nothing has been staged.</strong> Correct these rows and upload again.</div>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th style="width:90px">Row</th><th>Problem</th></tr></thead>
+        <tbody>
+        {% for issue in report.issues %}<tr><td class="mono">{{ issue.row_number }}</td><td>{{ issue.message }}</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% elif report.valid_rows %}
+    <div class="alert alert-success" style="margin-top:16px">All {{ report.valid_rows|length }} rows validated against registered entries.</div>
+    <form method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+      <input type="hidden" name="confirm" value="yes">
+      <div class="field"><label for="confirm-session">Session</label>{{ form.session }}</div>
+      <div class="field"><label for="confirm-file">Re-select the same file to commit</label><input id="confirm-file" type="file" name="workbook" accept=".xlsx" required></div>
+      <button type="submit">Stage these marks</button>
+    </form>
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}

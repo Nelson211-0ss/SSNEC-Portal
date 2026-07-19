@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+{% block title %}Analytics{% endblock %}
+{% block content %}
+<h1>Performance analytics</h1>
+<p class="lede">Published results only, within your scope of authority.</p>
+
+<form class="filters" method="get">
+  <div class="field"><label for="session">Session</label>
+    <select id="session" name="session" onchange="this.form.submit()">
+      {% for s in sessions %}<option value="{{ s.pk }}" {% if session and s.pk == session.pk %}selected{% endif %}>{{ s }}</option>{% endfor %}
+    </select>
+  </div>
+  <button type="submit">Show</button>
+</form>
+
+{% if not session %}
+  <div class="card"><p class="empty">No session selected, or no results have been published yet.</p></div>
+{% else %}
+
+<div class="grid grid-4">
+  <div class="stat"><div class="value">{{ totals.entered }}</div><div class="label">Candidates with results</div></div>
+  <div class="stat"><div class="value">{{ pass_rate }}%</div><div class="label">Pass rate</div></div>
+  <div class="stat"><div class="value">{{ female_pass_rate }}%</div><div class="label">Female pass rate</div></div>
+  <div class="stat"><div class="value">{{ totals.average|floatformat:1 }}%</div><div class="label">Average mark</div></div>
+</div>
+
+<div class="grid grid-2">
+  <div class="card">
+    <h2>By state</h2>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>State</th><th class="right">Entered</th><th class="right">Passed</th><th>Pass rate</th></tr></thead>
+        <tbody>
+        {% for row in by_state %}
+          <tr>
+            <td>{{ row.name }}</td>
+            <td class="right">{{ row.entered }}</td>
+            <td class="right">{{ row.passed }}</td>
+            <td style="min-width:130px">
+              <div class="meter"><span style="width:{{ row.rate }}%"></span></div>
+              <span class="muted" style="font-size:12px">{{ row.rate }}%</span>
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="4" class="empty">No data.</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>By subject</h2>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>Subject</th><th class="right">Sat</th><th class="right">Passed</th><th class="right">Average</th></tr></thead>
+        <tbody>
+        {% for row in by_subject %}
+          <tr>
+            <td>{{ row.subject__name }} <span class="mono muted">{{ row.subject__code }}</span></td>
+            <td class="right">{{ row.sat }}</td>
+            <td class="right">{{ row.passed }}</td>
+            <td class="right">{{ row.average|floatformat:1 }}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="4" class="empty">No data.</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="grid grid-2">
+  <div class="card">
+    <h2>Best-performing schools</h2>
+    <p class="muted" style="font-size:13px">Schools with at least five candidates, ranked by average mark.</p>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>School</th><th class="right">Entered</th><th class="right">Passed</th><th class="right">Average</th></tr></thead>
+        <tbody>
+        {% for row in top_schools %}
+          <tr>
+            <td>{{ row.school__name }}</td>
+            <td class="right">{{ row.entered }}</td>
+            <td class="right">{{ row.passed }}</td>
+            <td class="right">{{ row.average|floatformat:1 }}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="4" class="empty">No data.</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Best-performing candidates</h2>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>Candidate</th><th>School</th><th class="right">Points</th><th class="right">Average</th></tr></thead>
+        <tbody>
+        {% for candidate in top_candidates %}
+          <tr>
+            <td><a href="{% url 'results:candidate_result' candidate.pk %}">{{ candidate.full_name }}</a></td>
+            <td class="muted">{{ candidate.school.name }}</td>
+            <td class="right">{{ candidate.result.total_points }}</td>
+            <td class="right">{{ candidate.result.average_mark }}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="4" class="empty">No data.</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+{% if flagged_schools %}
+<div class="card">
+  <h2>Schools flagged for intervention</h2>
+  <p class="muted" style="font-size:13px">Fewer than half of candidates passed, with at least five entered. These are the schools where support is most likely to change outcomes.</p>
+  <div class="table-scroll">
+    <table>
+      <thead><tr><th>School</th><th class="right">Entered</th><th class="right">Passed</th></tr></thead>
+      <tbody>
+      {% for row in flagged_schools %}
+        <tr>
+          <td>{{ row.school__name }} <span class="mono muted">{{ row.school__code }}</span></td>
+          <td class="right">{{ row.entered }}</td>
+          <td class="right">{{ row.passed }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+
+{% endif %}
+{% endblock %}

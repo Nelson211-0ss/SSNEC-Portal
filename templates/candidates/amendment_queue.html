@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Amendment requests{% endblock %}
+{% block content %}
+<h1>Amendment requests</h1>
+<p class="lede">Corrections to registered candidate details, awaiting review.</p>
+<div class="card">
+  <div class="table-scroll">
+    <table>
+      <thead><tr><th>Candidate</th><th>Field</th><th>From</th><th>To</th><th>Reason</th><th>Decision</th></tr></thead>
+      <tbody>
+      {% for a in amendments %}
+        <tr>
+          <td><a href="{% url 'candidates:detail' a.candidate.pk %}">{{ a.candidate.full_name }}</a><br>
+            <span class="mono muted">{{ a.candidate.candidate_number }}</span></td>
+          <td>{{ a.get_field_name_display }}</td>
+          <td class="muted">{{ a.current_value }}</td>
+          <td><strong>{{ a.requested_value }}</strong></td>
+          <td class="muted">{{ a.reason }}</td>
+          <td>
+            <form method="post" action="{% url 'candidates:amendment_review' a.pk %}">
+              {% csrf_token %}
+              <input type="text" name="review_note" placeholder="Note" style="width:130px">
+              <button class="button small" type="submit" name="decision" value="approve">Approve</button>
+              <button class="button small danger" type="submit" name="decision" value="reject">Reject</button>
+            </form>
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="6" class="empty">No amendments awaiting review.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

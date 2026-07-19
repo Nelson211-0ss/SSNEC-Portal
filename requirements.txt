@@ -1,0 +1,12 @@
+# SSNEC Portal — production dependencies
+Django>=5.2,<6.0
+argon2-cffi>=23.1          # Argon2id password hashing
+python-dotenv>=1.0         # environment configuration
+openpyxl>=3.1              # bulk registration and marks workbooks
+
+# PostgreSQL driver — required in production, not for local SQLite
+psycopg[binary]>=3.1
+
+# WSGI server for deployment
+gunicorn>=21.2 ; sys_platform != "win32"
+waitress>=3.0 ; sys_platform == "win32"

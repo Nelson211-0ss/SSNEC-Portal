@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}{{ school.name }}{% endblock %}
+{% block content %}
+<div class="split">
+  <div>
+    <h1>{{ school.name }}</h1>
+    <p class="lede mono">{{ school.code }} &middot; {{ school.county.name }}, {{ school.county.state.name }}</p>
+  </div>
+  <div>
+    {% if school.status == 'approved' %}<span class="pill pill-ok">Approved</span>
+    {% elif school.status == 'pending' %}<span class="pill pill-warn">Pending approval</span>
+    {% else %}<span class="pill pill-danger">Suspended</span>{% endif %}
+  </div>
+</div>
+
+{% if school.status == 'suspended' and school.rejection_reason %}
+<div class="notice notice-danger"><strong>Suspended.</strong> {{ school.rejection_reason }}</div>
+{% endif %}
+
+<div class="grid grid-2">
+  <div class="card">
+    <h2>Details</h2>
+    <dl class="kv">
+      <dt>Level</dt><dd>{{ school.get_level_display }}</dd>
+      <dt>Ownership</dt><dd>{{ school.get_ownership_display }}</dd>
+      <dt>Payam</dt><dd>{{ school.payam.name|default:"—" }}</dd>
+      <dt>Head teacher</dt><dd>{{ school.head_teacher|default:"—" }}</dd>
+      <dt>Phone</dt><dd>{{ school.contact_phone|default:"—" }}</dd>
+      <dt>Email</dt><dd>{{ school.contact_email|default:"—" }}</dd>
+      <dt>Exam centre</dt><dd>{% if school.is_exam_centre %}Yes — {{ school.centre_code }} ({{ school.centre_capacity }} seats){% else %}No{% endif %}</dd>
+      <dt>Approved</dt><dd>{% if school.approved_at %}{{ school.approved_at|date:"Y-m-d" }} by {{ school.approved_by }}{% else %}—{% endif %}</dd>
+    </dl>
+
+    {% if user.can_manage_schools %}
+    <div class="actions">
+      {% if school.status != 'approved' %}
+        <form method="post" action="{% url 'schools:approve' school.pk %}">{% csrf_token %}<button type="submit">Approve school</button></form>
+      {% endif %}
+      {% if school.status == 'approved' %}
+        <form method="post" action="{% url 'schools:suspend' school.pk %}" class="split" style="gap:6px">
+          {% csrf_token %}
+          <input type="text" name="reason" placeholder="Reason for suspension" required style="width:220px">
+          <button class="button danger" type="submit">Suspend</button>
+        </form>
+      {% endif %}
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <div class="split">
+      <h2>Recent candidates</h2>
+      {% if school.is_approved %}
+        <a class="button small" href="{% url 'candidates:register' %}?school={{ school.pk }}">Register</a>
+      {% endif %}
+    </div>
+    <div class="table-scroll">
+      <table>
+        <tbody>
+        {% for candidate in candidates %}
+          <tr>
+            <td><a href="{% url 'candidates:detail' candidate.pk %}">{{ candidate.full_name }}</a><br>
+              <span class="mono muted">{{ candidate.candidate_number }}</span></td>
+            <td class="right muted">{{ candidate.session.short_label }}</td>
+          </tr>
+        {% empty %}
+          <tr><td class="empty">No candidates registered.</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

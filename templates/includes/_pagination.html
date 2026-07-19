@@ -1,0 +1,7 @@
+{% if page_obj.paginator.num_pages > 1 %}
+<div class="pagination">
+  {% if page_obj.has_previous %}<a href="?{{ querystring }}page={{ page_obj.previous_page_number }}">&larr; Previous</a>{% endif %}
+  <span class="muted">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }} &middot; {{ page_obj.paginator.count }} record{{ page_obj.paginator.count|pluralize }}</span>
+  {% if page_obj.has_next %}<a href="?{{ querystring }}page={{ page_obj.next_page_number }}">Next &rarr;</a>{% endif %}
+</div>
+{% endif %}

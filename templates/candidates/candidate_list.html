@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Candidates{% endblock %}
+{% block content %}
+<div class="split">
+  <div><h1>Candidates</h1><p class="lede">{{ page_obj.paginator.count }} record{{ page_obj.paginator.count|pluralize }} in your scope.</p></div>
+  <div class="actions">
+    <a class="button secondary" href="{% url 'candidates:template' %}">Template</a>
+    <a class="button secondary" href="{% url 'candidates:bulk_upload' %}{% if user.school_id %}?school={{ user.school_id }}{% endif %}">Bulk upload</a>
+    <a class="button" href="{% url 'candidates:register' %}{% if user.school_id %}?school={{ user.school_id }}{% endif %}">Register candidate</a>
+  </div>
+</div>
+
+<form class="filters" method="get">
+  <div class="field"><label for="q">Search</label>
+    <input id="q" name="q" type="text" value="{{ query }}" placeholder="Name or candidate number"
+           hx-get="{% url 'candidates:list' %}" hx-target="#candidate-rows" hx-trigger="keyup changed delay:400ms" hx-include="closest form">
+  </div>
+  <div class="field"><label for="session">Session</label>
+    <select id="session" name="session">
+      <option value="">All sessions</option>
+      {% for s in sessions %}<option value="{{ s.pk }}" {% if s.pk|stringformat:"s" == session_id %}selected{% endif %}>{{ s }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="field"><label for="status">Status</label>
+    <select id="status" name="status">
+      <option value="">All</option>
+      {% for value, label in statuses %}<option value="{{ value }}" {% if value == status %}selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+  </div>
+  <button type="submit">Filter</button>
+</form>
+
+<div class="card">
+  <div class="table-scroll">
+    <table>
+      <thead><tr><th>Candidate number</th><th>Name</th><th>Sex</th><th>Session</th><th>School</th><th>Stream</th><th>Status</th></tr></thead>
+      <tbody id="candidate-rows">{% include "candidates/_candidate_rows.html" %}</tbody>
+    </table>
+  </div>
+  {% include "includes/_pagination.html" %}
+</div>
+{% endblock %}

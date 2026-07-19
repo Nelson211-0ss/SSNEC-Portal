@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}{{ batch.reference }}{% endblock %}
+{% block content %}
+<div class="split">
+  <div>
+    <h1 class="mono">{{ batch.reference }}</h1>
+    <p class="lede">{{ batch.session }} &middot; {{ batch.row_count }} rows &middot; uploaded by {{ batch.uploaded_by|default:"—" }}</p>
+  </div>
+  <div>
+    {% if batch.status == 'published' %}<span class="pill pill-ok">Published</span>
+    {% elif batch.status == 'approved' %}<span class="pill pill-ok">Approved</span>
+    {% elif batch.status == 'submitted' %}<span class="pill pill-warn">Awaiting approval</span>
+    {% elif batch.status == 'rejected' %}<span class="pill pill-danger">Returned</span>
+    {% else %}<span class="pill pill-neutral">Draft</span>{% endif %}
+  </div>
+</div>
+
+{% if batch.review_note %}
+<div class="notice notice-danger"><strong>Returned to the uploading officer.</strong> {{ batch.review_note }}</div>
+{% endif %}
+
+{% if batch.content_hash %}
+<div class="card">
+  <h2>Integrity</h2>
+  <dl class="kv">
+    <dt>Content hash</dt><dd class="mono" style="word-break:break-all">{{ batch.content_hash }}</dd>
+    <dt>Chained to</dt><dd class="mono" style="word-break:break-all">{{ batch.previous_hash|default:"— first published batch" }}</dd>
+    <dt>Verification</dt><dd>
+      {% if integrity_ok %}<span class="pill pill-ok">Marks match the published hash</span>
+      {% else %}<span class="pill pill-danger">Mismatch — marks have changed since publication</span>{% endif %}
+    </dd>
+  </dl>
+</div>
+{% endif %}
+
+<div class="card">
+  <h2>Review actions</h2>
+  <div class="actions">
+    {% if batch.is_editable and user.can_upload_results %}
+      <form method="post" action="{% url 'results:batch_submit' batch.pk %}">{% csrf_token %}<button type="submit">Submit for approval</button></form>
+    {% endif %}
+
+    {% if batch.status == 'submitted' and can_approve %}
+      {% if is_own_upload %}
+        <p class="muted">You uploaded this batch, so you cannot approve it. A second approver is required.</p>
+      {% else %}
+        <form method="post" action="{% url 'results:batch_approve' batch.pk %}">{% csrf_token %}<button type="submit">Approve</button></form>
+        <form method="post" action="{% url 'results:batch_reject' batch.pk %}" class="split" style="gap:6px">
+          {% csrf_token %}
+          <input type="text" name="note" placeholder="Reason for return" required style="width:220px">
+          <button class="button danger" type="submit">Return</button>
+        </form>
+      {% endif %}
+    {% endif %}
+  </div>
+
+  {% if batch.status == 'approved' and user.can_manage_schools %}
+    <h3>Publish</h3>
+    <div class="notice notice-danger">
+      Publishing makes these results visible to candidates and schools, and cannot be undone.
+      Type the batch reference exactly to confirm.
+    </div>
+    <form method="post" action="{% url 'results:batch_publish' batch.pk %}" class="split" style="gap:6px">
+      {% csrf_token %}
+      <input type="text" name="confirm" placeholder="{{ batch.reference }}" required style="width:280px">
+      <button class="button danger" type="submit">Publish results</button>
+    </form>
+  {% endif %}
+</div>
+
+<div class="card">
+  <h2>Marks in this batch</h2>
+  <div class="table-scroll">
+    <table>
+      <thead><tr><th>Candidate</th><th>Name</th><th>Subject</th><th class="right">Mark</th><th>Grade</th><th class="right">Points</th></tr></thead>
+      <tbody>
+      {% for row in page_obj %}
+        <tr>
+          <td class="mono">{{ row.candidate.candidate_number }}</td>
+          <td>{{ row.candidate.full_name }}</td>
+          <td class="muted">{{ row.subject.code }}</td>
+          <td class="right">{{ row.raw_mark }}</td>
+          <td>{{ row.grade|default:"—" }}</td>
+          <td class="right">{{ row.points|default:"—" }}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="6" class="empty">No marks in this batch.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "includes/_pagination.html" %}
+</div>
+{% endblock %}

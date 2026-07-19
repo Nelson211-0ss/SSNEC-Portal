@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Centres &middot; {{ session }}{% endblock %}
+{% block content %}
+<h1>Examination centres</h1>
+<p class="lede">{{ session }} &middot; {{ unallocated }} candidate{{ unallocated|pluralize }} not yet seated.</p>
+
+<div class="grid grid-2">
+  <div class="card">
+    <h2>Designate a centre</h2>
+    <form method="post">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="add_centre">
+      <div class="field"><label for="school">School</label>
+        <select id="school" name="school" required>
+          {% for school in eligible_schools %}<option value="{{ school.pk }}">{{ school.name }} ({{ school.centre_capacity }} seats)</option>{% endfor %}
+        </select>
+      </div>
+      <div class="field"><label for="capacity">Capacity for this session</label><input id="capacity" name="capacity" type="number" min="0"></div>
+      <button type="submit">Add centre</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h2>Allocate candidates</h2>
+    <p class="muted" style="font-size:13px">Candidates are seated at their own school where it is a centre, and otherwise at the nearest centre in the same county with room.</p>
+    <form method="post">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="allocate">
+      <button type="submit" {% if not centres %}disabled{% endif %}>Allocate {{ unallocated }} candidate{{ unallocated|pluralize }}</button>
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Centres for this session</h2>
+  <div class="table-scroll">
+    <table>
+      <thead><tr><th>Centre</th><th>County</th><th class="right">Allocated</th><th class="right">Capacity</th><th>Utilisation</th><th>Print</th></tr></thead>
+      <tbody>
+      {% for centre in centres %}
+        <tr>
+          <td>{{ centre.school.name }}</td>
+          <td class="muted">{{ centre.school.county.name }}</td>
+          <td class="right">{{ centre.allocated }}</td>
+          <td class="right">{{ centre.capacity }}</td>
+          <td style="min-width:120px">
+            <div class="meter"><span style="width:{% widthratio centre.allocated centre.capacity|default:1 100 %}%"></span></div>
+          </td>
+          <td>
+            <a href="{% url 'exams:attendance_register' centre.pk %}">Register</a> &middot;
+            <a href="{% url 'exams:candidate_slips' centre.pk %}">Slips</a>
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="6" class="empty">No centres designated. Only approved schools marked as exam centres can be used.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

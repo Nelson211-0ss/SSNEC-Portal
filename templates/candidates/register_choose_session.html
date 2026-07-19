@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Choose a session{% endblock %}
+{% block content %}
+<h1>Register candidates — {{ school.name }}</h1>
+<p class="lede">Choose the examination session you are registering for.</p>
+<div class="grid grid-2">
+{% for session in sessions %}
+  <div class="card">
+    <h2>{{ session }}</h2>
+    <p class="muted">Registration closes {{ session.registration_closes }}{% if session.late_registration_closes %}; late entries accepted until {{ session.late_registration_closes }}{% endif %}.</p>
+    {% if session.level == school.level or school.level == 'combined' %}
+      <div class="actions">
+        <a class="button" href="{% url 'candidates:register' %}?session={{ session.pk }}&amp;school={{ school.pk }}">Register one candidate</a>
+        <a class="button secondary" href="{% url 'candidates:bulk_upload' %}?school={{ school.pk }}">Bulk upload</a>
+      </div>
+    {% else %}
+      <p class="muted">This school does not offer this examination level.</p>
+    {% endif %}
+  </div>
+{% empty %}
+  <div class="card"><p class="muted">No registration windows are currently open.</p></div>
+{% endfor %}
+</div>
+{% endblock %}

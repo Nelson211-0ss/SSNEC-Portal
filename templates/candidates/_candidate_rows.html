@@ -1,0 +1,18 @@
+{% for candidate in page_obj %}
+  <tr>
+    <td class="mono"><a href="{% url 'candidates:detail' candidate.pk %}">{{ candidate.candidate_number }}</a></td>
+    <td>{{ candidate.full_name }}</td>
+    <td>{{ candidate.sex }}</td>
+    <td class="muted">{{ candidate.session.short_label }}</td>
+    <td class="muted">{{ candidate.school.name }}</td>
+    <td>{{ candidate.get_stream_display }}</td>
+    <td>
+      {% if candidate.status == 'registered' %}<span class="pill pill-ok">Registered</span>
+      {% elif candidate.status == 'draft' %}<span class="pill pill-neutral">Draft</span>
+      {% else %}<span class="pill pill-danger">{{ candidate.get_status_display }}</span>{% endif %}
+      {% if candidate.is_late_registration %}<span class="pill pill-warn">Late</span>{% endif %}
+    </td>
+  </tr>
+{% empty %}
+  <tr><td colspan="7" class="empty">No candidates match your filters.</td></tr>
+{% endfor %}

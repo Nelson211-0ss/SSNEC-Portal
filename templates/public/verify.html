@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Verify a certificate{% endblock %}
+{% block content %}
+<h1>Verify a certificate</h1>
+<p class="lede">For employers, universities and institutions. Enter the verification code printed on the certificate, or scan its QR panel.</p>
+
+<div class="card" style="max-width:460px">
+  <form method="get">
+    <div class="field">
+      <label for="code">Verification code</label>
+      <input id="code" name="code" type="text" value="{{ code }}" required autofocus
+             placeholder="e.g. K7RM2QXJ4PTB" autocomplete="off" class="mono">
+    </div>
+    <button type="submit">Verify</button>
+  </form>
+</div>
+
+{% if checked %}
+  {% if result %}
+    <div class="result-slip" style="margin-top:20px">
+      <div class="result-head">
+        <div><strong>Certificate verified</strong><br><span class="muted">This is a genuine Council record.</span></div>
+        <div><span class="pill pill-ok">Authentic</span></div>
+      </div>
+      <dl class="kv">
+        <dt>Candidate</dt><dd>{{ result.candidate.full_name }}</dd>
+        <dt>Candidate number</dt><dd class="mono">{{ result.candidate.candidate_number }}</dd>
+        <dt>Examination</dt><dd>{{ result.candidate.session }}</dd>
+        <dt>School</dt><dd>{{ result.candidate.school.name }}</dd>
+        <dt>Division</dt><dd>{{ result.division }}</dd>
+        <dt>Outcome</dt><dd>{% if result.is_pass %}Pass{% else %}Fail{% endif %}</dd>
+        <dt>Published</dt><dd>{{ result.published_at|date:"j F Y" }}</dd>
+      </dl>
+      <p class="muted" style="font-size:12px">
+        Individual marks are not disclosed through verification. If the details above do not match the document you hold, the document has been altered.
+      </p>
+    </div>
+  {% else %}
+    <div class="notice notice-danger" style="margin-top:20px">
+      <strong>No record matches this code.</strong>
+      The certificate may be fraudulent, or the code may have been mistyped — check for confusable characters and try again.
+      Codes never contain the letters I or O, or the digits 0 and 1.
+    </div>
+  {% endif %}
+{% endif %}
+{% endblock %}

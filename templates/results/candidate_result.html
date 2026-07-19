@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+{% block title %}Result &middot; {{ candidate.full_name }}{% endblock %}
+{% block content %}
+<div class="split">
+  <div>
+    <h1>{{ candidate.full_name }}</h1>
+    <p class="lede mono">{{ candidate.candidate_number }} &middot; {{ candidate.session }}</p>
+  </div>
+  <a class="button secondary no-print" href="{% url 'candidates:detail' candidate.pk %}">Registration record</a>
+</div>
+
+{% if not result %}
+  <div class="card"><p class="empty">No result has been computed for this candidate yet.</p></div>
+{% else %}
+
+<div class="result-slip">
+  <div class="result-head">
+    <div>
+      <strong>{{ portal_long_name }}</strong><br>
+      <span class="muted">{{ candidate.session }} — statement of results</span>
+    </div>
+    <div class="right">
+      {% if result.status == 'published' %}<span class="pill pill-ok">Published</span>
+      {% elif result.status == 'withheld' %}<span class="pill pill-danger">Withheld</span>
+      {% elif result.status == 'cancelled' %}<span class="pill pill-danger">Cancelled</span>
+      {% else %}<span class="pill pill-warn">Provisional — not released</span>{% endif %}
+    </div>
+  </div>
+
+  <div class="grid grid-4">
+    <div class="stat"><div class="value">{{ result.division|default:"—" }}</div><div class="label">Division</div></div>
+    <div class="stat"><div class="value">{{ result.total_points }}</div><div class="label">Aggregate points</div></div>
+    <div class="stat"><div class="value">{{ result.average_mark }}%</div><div class="label">Average mark</div></div>
+    <div class="stat"><div class="value">{% if result.is_pass %}Pass{% else %}Fail{% endif %}</div><div class="label">Outcome</div></div>
+  </div>
+
+  <h3>Subject results</h3>
+  <div class="table-scroll">
+    <table>
+      <thead><tr><th>Code</th><th>Subject</th><th class="right">Mark</th><th>Grade</th><th class="right">Points</th></tr></thead>
+      <tbody>
+      {% for row in subject_results %}
+        <tr {% if row.is_cancelled %}class="muted"{% endif %}>
+          <td class="mono">{{ row.subject.code }}</td>
+          <td>{{ row.subject.name }}{% if row.is_cancelled %} <span class="pill pill-danger">Cancelled</span>{% endif %}</td>
+          <td class="right">{{ row.raw_mark }}</td>
+          <td>{{ row.grade|default:"—" }}</td>
+          <td class="right">{{ row.points|default:"—" }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% if result.verification_code %}
+    <p class="muted" style="font-size:12px;margin-top:14px">
+      Verification code <strong class="mono">{{ result.verification_code }}</strong> —
+      any institution can confirm this result at the portal verification page.
+    </p>
+  {% endif %}
+
+  <div class="actions no-print">
+    <form method="post" action="{% url 'results:reissue_pin' candidate.pk %}">
+      {% csrf_token %}
+      <button class="button secondary small" type="submit">Issue a new result-checking PIN</button>
+    </form>
+  </div>
+  <p class="muted no-print" style="font-size:12px">
+    PINs are stored hashed and cannot be looked up. Issuing a new PIN invalidates the previous one.
+  </p>
+</div>
+
+<h2>Progression guidance</h2>
+<p class="lede">Matched against published entry requirements. Every verdict shows the reasoning behind it.</p>
+
+<div class="grid grid-2">
+  <div class="card">
+    <h3>Programmes this candidate qualifies for ({{ eligible|length }})</h3>
+    {% for match in eligible %}
+      <div style="padding:10px 0;border-bottom:1px solid var(--line)">
+        <strong>{{ match.programme.name }}</strong> — {{ match.programme.institution.name }}
+        {% if match.margin > 0 %}<span class="pill pill-ok">{{ match.margin }} point{{ match.margin|pluralize }} to spare</span>{% endif %}
+        <ul class="reasons met">
+          {% for reason in match.reasons_met %}<li>{{ reason }}</li>{% endfor %}
+        </ul>
+      </div>
+    {% empty %}
+      <p class="muted">No programmes matched. Check that programme requirements have been loaded for this level.</p>
+    {% endfor %}
+  </div>
+
+  <div class="card">
+    <h3>Near misses ({{ near_misses|length }})</h3>
+    <p class="muted" style="font-size:13px">One requirement short. These are the strongest candidates for a remark request or a foundation route.</p>
+    {% for match in near_misses %}
+      <div style="padding:10px 0;border-bottom:1px solid var(--line)">
+        <strong>{{ match.programme.name }}</strong> — {{ match.programme.institution.name }}
+        <ul class="reasons failed">
+          {% for reason in match.reasons_failed %}<li>{{ reason }}</li>{% endfor %}
+        </ul>
+      </div>
+    {% empty %}
+      <p class="muted">None.</p>
+    {% endfor %}
+  </div>
+</div>
+
+{% if scholarships %}
+<div class="card">
+  <h3>Scholarships this candidate is eligible for</h3>
+  <div class="table-scroll">
+    <table>
+      <thead><tr><th>Scholarship</th><th>Provider</th><th>Closes</th><th>Details</th></tr></thead>
+      <tbody>
+      {% for scholarship in scholarships %}
+        <tr>
+          <td><strong>{{ scholarship.name }}</strong></td>
+          <td class="muted">{{ scholarship.provider|default:"—" }}</td>
+          <td>{{ scholarship.closing_date|default:"—" }}</td>
+          <td class="muted">{{ scholarship.details|truncatechars:90 }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+
+{% endif %}
+{% endblock %}

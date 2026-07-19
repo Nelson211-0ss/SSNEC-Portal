@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Attendance register{% endblock %}
+{% block content %}
+<div class="split no-print">
+  <div><h1>Attendance register</h1><p class="lede">{{ centre.school.name }} &middot; {{ centre.session }}</p></div>
+  <button onclick="window.print()">Print</button>
+</div>
+
+<div class="card">
+  <h2>{{ centre.school.name }} — {{ centre.session }}</h2>
+  <p class="muted">Centre code {{ centre.school.centre_code|default:centre.school.code }} &middot; {{ candidates|length }} candidates</p>
+  <div class="table-scroll">
+    <table>
+      <thead><tr><th style="width:40px">#</th><th>Candidate number</th><th>Name</th><th>Sex</th><th style="width:180px">Signature</th></tr></thead>
+      <tbody>
+      {% for candidate in candidates %}
+        <tr>
+          <td class="muted">{{ forloop.counter }}</td>
+          <td class="mono">{{ candidate.candidate_number }}</td>
+          <td>{{ candidate.full_name }}{% if candidate.has_special_needs %} <span class="pill pill-warn">Accommodation</span>{% endif %}</td>
+          <td>{{ candidate.sex }}</td>
+          <td></td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="5" class="empty">No candidates allocated to this centre.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="muted" style="margin-top:24px">Invigilator: ................................................ Signature: ................................ Date: ....................</p>
+</div>
+{% endblock %}
